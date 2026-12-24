@@ -13,7 +13,9 @@ fun Task.toEntity(): TaskEntity{
         description = description,
         priority = priority,
         isCompleted = isCompleted,
-        createdAt = createdAt
+        createdAt = createdAt,
+        hasReminder = hasReminder,
+        reminderTime = reminderTime
     )
 }
 
@@ -24,7 +26,9 @@ fun TaskEntity.toTask(): Task{
         description = description,
         priority = priority,
         isCompleted = isCompleted,
-        createdAt = createdAt
+        createdAt = createdAt,
+        hasReminder = hasReminder,
+        reminderTime = reminderTime
     )
 }
 

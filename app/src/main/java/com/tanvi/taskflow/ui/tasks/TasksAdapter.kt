@@ -10,15 +10,14 @@ import com.tanvi.taskflow.data.model.Priority
 import com.tanvi.taskflow.data.model.Task
 import com.tanvi.taskflow.databinding.ItemTaskBinding
 
-class TasksAdapter(private val onTaskChecked: (Task, Boolean) -> Unit,
-                private val onTaskDelete:(Task)-> Unit) : ListAdapter<Task, TasksAdapter.TaskViewHolder>(TaskDiffCallBack()) {
+class TasksAdapter(private val onTaskChecked: (Task, Boolean) -> Unit) : ListAdapter<Task, TasksAdapter.TaskViewHolder>(TaskDiffCallBack()) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): TasksAdapter.TaskViewHolder {
         val binding = ItemTaskBinding.inflate(LayoutInflater.from(parent.context),
             parent,
             false)
 
-        return TaskViewHolder(binding, onTaskChecked, onTaskDelete)
+        return TaskViewHolder(binding, onTaskChecked)
     }
 
     override fun onBindViewHolder(holder: TasksAdapter.TaskViewHolder, position: Int) {
@@ -27,8 +26,7 @@ class TasksAdapter(private val onTaskChecked: (Task, Boolean) -> Unit,
 
     class TaskViewHolder(
         private val binding: ItemTaskBinding,
-        private val onTaskChecked: (Task, Boolean) -> Unit,
-        private val onTaskDelete: (Task) -> Unit
+        private val onTaskChecked: (Task, Boolean) -> Unit
     ): RecyclerView.ViewHolder(binding.root){
         fun bind(task: Task) = with(binding){
             tvTaskTitle.text = task.title
@@ -55,9 +53,6 @@ class TasksAdapter(private val onTaskChecked: (Task, Boolean) -> Unit,
                 onTaskChecked(task, isChecked)
             }
 
-            btnDeleteTask.setOnClickListener {
-                onTaskDelete(task)
-            }
 
             tvTaskTitle.alpha = if (task.isCompleted) 0.5f else 1f
         }

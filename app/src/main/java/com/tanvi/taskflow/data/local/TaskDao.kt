@@ -17,4 +17,14 @@ interface TaskDao{
 
     @Query("SELECT * FROM tasks ORDER BY rowid DESC")
     fun getAllTasks(): Flow<List<TaskEntity>>
+
+
+    @Query("""
+    SELECT * FROM tasks
+    WHERE hasReminder = 1
+    AND isCompleted = 0
+    AND reminderTime IS NOT NULL
+""")
+    suspend fun getTasksWithReminders(): List<TaskEntity>
+
 }

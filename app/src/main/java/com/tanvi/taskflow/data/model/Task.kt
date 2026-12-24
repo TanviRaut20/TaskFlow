@@ -6,7 +6,9 @@ data class Task(
     var description: String,
     var priority: Priority,
     var isCompleted: Boolean = false,
-    val createdAt: Long = System.currentTimeMillis()
+    val createdAt: Long = System.currentTimeMillis(),
+    val hasReminder: Boolean = false,
+    val reminderTime: Long? = null
 )
 
 enum class Priority {
