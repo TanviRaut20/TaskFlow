@@ -1,8 +1,10 @@
 package com.tanvi.taskflow.ui.tasks
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.tanvi.taskflow.data.model.Task
+import com.tanvi.taskflow.data.reminder.TaskReminderScheduler
 import com.tanvi.taskflow.data.repository.TaskRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -12,7 +14,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 class TasksViewModel(
-    private val repository: TaskRepository
+    private val repository: TaskRepository,
+    private val reminderScheduler: TaskReminderScheduler
 ): ViewModel(){
 
     private val _selectedFilter = MutableStateFlow(TaskFilter.ALL)
@@ -28,6 +31,7 @@ class TasksViewModel(
         searchQuery,
         selectedSortOption
     ){ tasks, filter, query, sortOption ->
+
 
         val statusFilteredTasks = when (filter) {
             TaskFilter.ALL -> tasks
@@ -69,23 +73,36 @@ class TasksViewModel(
         _selectedSortOption.value = sort
     }
 
-    fun insertTask(task: Task){
+
+    fun insertTask(task: Task) {
         viewModelScope.launch {
             repository.insertTask(task)
+
+            if (task.hasReminder && !task.isCompleted) {
+                reminderScheduler.scheduleReminder(task)
+            }
         }
     }
 
-    fun updateTask(task: Task){
+    fun updateTask(task: Task) {
         viewModelScope.launch {
             repository.updateTask(task)
+
+            if (task.isCompleted || !task.hasReminder) {
+                reminderScheduler.cancelReminder(task.id)
+            } else {
+                reminderScheduler.scheduleReminder(task)
+            }
         }
     }
 
-    fun deleteTask(task: Task){
+    fun deleteTask(task: Task) {
         viewModelScope.launch {
             repository.deleteTask(task)
+            reminderScheduler.cancelReminder(task.id)
         }
     }
+
 
     fun updateSearchQuery(query: String){
         _searchQuery.value = query
